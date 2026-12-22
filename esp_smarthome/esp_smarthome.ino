@@ -13,45 +13,26 @@
 
 #include <ArduinoOTA.h>
 
+#include "config.h"
 #include "webpage.h"
 #include "serial_manager.h"
 #include "state_manager.h"
 #include "webserver.h"
-
-
-
-/**************************************************************************
- *
- * WIFI
- *
- **************************************************************************/
-
-const char* WIFI_SSID     = "YOUR_WIFI_SSID";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-
-const char* HOSTNAME = "gwenhome";
+#include "mqtt_manager.h"
+#include "local_gateway.h"
 
 /**************************************************************************
  *
- * STATIC IP
+ * WIFI & STATIC IP (loaded from config.h)
  *
  **************************************************************************/
 
-IPAddress LOCAL_IP(
-    192,168,1,50
-);
+const char* HOSTNAME = DEVICE_HOSTNAME;
 
-IPAddress GATEWAY(
-    192,168,1,1
-);
-
-IPAddress SUBNET(
-    255,255,255,0
-);
-
-IPAddress DNS(
-    192,168,1,1
-);
+IPAddress LOCAL_IP = STATIC_IP;
+IPAddress GATEWAY = GATEWAY_IP;
+IPAddress SUBNET = SUBNET_MASK;
+IPAddress DNS = DNS1_IP;
 
 /**************************************************************************
  *
@@ -91,7 +72,8 @@ void connectWiFi()
         LOCAL_IP,
         GATEWAY,
         SUBNET,
-        DNS
+        DNS,
+        DNS2_IP
     );
 
     WiFi.setAutoReconnect(true);
@@ -186,6 +168,8 @@ void initializeSystem()
 
     initializeWebServer();
 
+    initializeMqtt();
+
     initializeOTA();
 
     requestCurrentState();
@@ -220,6 +204,10 @@ void loop()
     stateLoop();
 
     webServerLoop();
+
+    gatewayLoop();
+
+    mqttLoop();
 
     checkWiFi();
 }

@@ -1,4 +1,7 @@
 #include "webserver.h"
+#include "config.h"
+#include "local_gateway.h"
+#include "mqtt_manager.h"
 
 unsigned long lastHeartbeat = 0;
 
@@ -12,7 +15,7 @@ void initializeWebServer()
 {
     DefaultHeaders::Instance().addHeader(
         "Access-Control-Allow-Origin",
-        "*"
+        ALLOWED_CORS_ORIGIN
     );
 
     registerRoutes();
@@ -72,6 +75,8 @@ void registerRoutes()
         handleFavicon
     );
 
+    registerGatewayRoutes(server);
+
     server.onNotFound(
         [](AsyncWebServerRequest *request)
         {
@@ -127,6 +132,8 @@ void webServerLoop()
     if (hasDashboardChanged())
     {
         notifyClients();
+
+        publishRoomState();
 
         clearDashboardChanged();
     }
