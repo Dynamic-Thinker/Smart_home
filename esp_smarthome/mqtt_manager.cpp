@@ -185,9 +185,19 @@ static void mqttCallback(char *topic, byte *payload, unsigned int length)
         return;
 
     const char *id = doc["commandId"] | "";
-    const char *target = doc["target"] | "";
     String commandId(id);
-    if (commandId.length() == 0 || commandId.length() > 64 || strlen(target) == 0)
+    if (commandId.length() == 0 || commandId.length() > 64)
+        return;
+
+    if (strcmp(doc["action"] | "", "ping") == 0)
+    {
+        publishAck(commandId, true, "ping", doc["action"]);
+        publishRoomState();
+        return;
+    }
+
+    const char *target = doc["target"] | "";
+    if (strlen(target) == 0)
         return;
 
     JsonVariantConst value = doc["value"];

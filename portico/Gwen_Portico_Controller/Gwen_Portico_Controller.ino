@@ -336,10 +336,17 @@ void mqttCallback(char *topic, byte *payload, unsigned int length) {
   StaticJsonDocument<192> doc;
   if (deserializeJson(doc, payload, length)) return;
   const char *id = doc["commandId"] | "";
-  const int relayValue = doc["relay"] | 0;
-  if (!doc["state"].is<bool>() || relayValue < 1 || relayValue > 4) return;
   String commandId(id);
   if (commandId.length() == 0 || commandId.length() > 64) return;
+
+  if (strcmp(doc["action"] | "", "ping") == 0) {
+    publishAck(commandId, true, 0);
+    publishState();
+    return;
+  }
+
+  const int relayValue = doc["relay"] | 0;
+  if (!doc["state"].is<bool>() || relayValue < 1 || relayValue > 4) return;
 
   const uint8_t relay = (uint8_t)relayValue;
   bool accepted = true;
