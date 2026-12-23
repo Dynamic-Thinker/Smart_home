@@ -905,3 +905,211 @@ grid-column:auto;
 }
 
 }
+
+
+/* ===========================================================
+   NAVIGATION & PORTICO PAGE
+   =========================================================== */
+
+.device-nav {
+    display: flex;
+    gap: 10px;
+    padding: 14px 40px;
+    background: rgba(23, 33, 53, 0.7);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nav-tab {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #1b2535;
+    color: #9baabd;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.nav-tab:hover {
+    color: #fff;
+    border-color: rgba(0, 212, 255, 0.35);
+}
+
+.nav-tab.active {
+    background: rgba(0, 212, 255, 0.14);
+    color: var(--cyan);
+    border-color: rgba(0, 212, 255, 0.4);
+}
+
+.page-view {
+    display: none;
+}
+
+.page-view.active {
+    display: block;
+}
+
+#roomPage.active {
+    display: grid;
+}
+
+.portico-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 24px 50px;
+}
+
+.portico-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.sub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #243349;
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+.sub-badge.is-offline .dot {
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+}
+
+.refresh-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #243349;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .2s, color .2s;
+}
+
+.refresh-btn:hover {
+    border-color: rgba(0, 212, 255, 0.45);
+    color: var(--cyan);
+}
+
+.portico-grid {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 900px) {
+    .portico-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .device-nav {
+        padding: 12px 18px;
+    }
+    .portico-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.is-device-offline .card {
+    filter: grayscale(0.9) brightness(0.75);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.bulbContainer {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bulb {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bulb-glass {
+    position: relative;
+    width: 36px;
+    height: 38px;
+    border-radius: 50% 50% 42% 42%;
+    background: #5a6578;
+    transition: background .3s, box-shadow .3s;
+    overflow: hidden;
+}
+
+.bulb-glass::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    width: 8px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    transform: rotate(-20deg);
+}
+
+.bulb-filament {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 12px;
+    height: 10px;
+    transform: translateX(-50%);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+}
+
+.bulb-base {
+    position: relative;
+    width: 16px;
+    height: 10px;
+    margin-top: -2px;
+    border-radius: 2px 2px 5px 5px;
+    background: linear-gradient(180deg, #98a2b3 0%, #667184 55%, #8a94a6 100%);
+}
+
+.bulb-base::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -3px;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: #4b5565;
+}
+
+.bulb.on .bulb-glass {
+    background: radial-gradient(circle at 42% 38%, #fffbe6 0%, #ffe066 48%, #f59e0b 100%);
+    box-shadow: 0 0 10px rgba(255, 224, 102, 0.9), 0 0 24px rgba(255, 193, 7, 0.65), 0 0 44px rgba(255, 179, 71, 0.35);
+}
+
+.bulb.on .bulb-filament {
+    border-color: rgba(255, 250, 210, 0.9);
+}

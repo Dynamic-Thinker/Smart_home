@@ -8,15 +8,9 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gwen Home</title>
-
     <style>
 /* ===========================================================
    GWEN HOME
@@ -925,189 +919,297 @@ grid-column:auto;
 }
 
 }
-</style>
 
+
+/* ===========================================================
+   NAVIGATION & PORTICO PAGE
+   =========================================================== */
+
+.device-nav {
+    display: flex;
+    gap: 10px;
+    padding: 14px 40px;
+    background: rgba(23, 33, 53, 0.7);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nav-tab {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #1b2535;
+    color: #9baabd;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.nav-tab:hover {
+    color: #fff;
+    border-color: rgba(0, 212, 255, 0.35);
+}
+
+.nav-tab.active {
+    background: rgba(0, 212, 255, 0.14);
+    color: var(--cyan);
+    border-color: rgba(0, 212, 255, 0.4);
+}
+
+.page-view {
+    display: none;
+}
+
+.page-view.active {
+    display: block;
+}
+
+#roomPage.active {
+    display: grid;
+}
+
+.portico-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 24px 50px;
+}
+
+.portico-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.sub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #243349;
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+.sub-badge.is-offline .dot {
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+}
+
+.refresh-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #243349;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .2s, color .2s;
+}
+
+.refresh-btn:hover {
+    border-color: rgba(0, 212, 255, 0.45);
+    color: var(--cyan);
+}
+
+.portico-grid {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 900px) {
+    .portico-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .device-nav {
+        padding: 12px 18px;
+    }
+    .portico-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.is-device-offline .card {
+    filter: grayscale(0.9) brightness(0.75);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.bulbContainer {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bulb {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bulb-glass {
+    position: relative;
+    width: 36px;
+    height: 38px;
+    border-radius: 50% 50% 42% 42%;
+    background: #5a6578;
+    transition: background .3s, box-shadow .3s;
+    overflow: hidden;
+}
+
+.bulb-glass::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    width: 8px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    transform: rotate(-20deg);
+}
+
+.bulb-filament {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 12px;
+    height: 10px;
+    transform: translateX(-50%);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+}
+
+.bulb-base {
+    position: relative;
+    width: 16px;
+    height: 10px;
+    margin-top: -2px;
+    border-radius: 2px 2px 5px 5px;
+    background: linear-gradient(180deg, #98a2b3 0%, #667184 55%, #8a94a6 100%);
+}
+
+.bulb-base::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -3px;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: #4b5565;
+}
+
+.bulb.on .bulb-glass {
+    background: radial-gradient(circle at 42% 38%, #fffbe6 0%, #ffe066 48%, #f59e0b 100%);
+    box-shadow: 0 0 10px rgba(255, 224, 102, 0.9), 0 0 24px rgba(255, 193, 7, 0.65), 0 0 44px rgba(255, 179, 71, 0.35);
+}
+
+.bulb.on .bulb-filament {
+    border-color: rgba(255, 250, 210, 0.9);
+}
+
+</style>
 </head>
 
 <body>
 
 <header>
-
     <div class="logo">
-
         <h1>GWEN HOME</h1>
-
         <p>Smart Home Dashboard</p>
-
     </div>
 
     <div id="connection">
-
         <span class="dot"></span>
-
-        <span id="connectionText">
-
-            CONNECTED
-
-        </span>
-
+        <span id="connectionText">CONNECTED</span>
     </div>
-
 </header>
 
+<nav class="device-nav" aria-label="Devices">
+    <button type="button" class="nav-tab active" data-page="room">Ashraq's Room</button>
+    <button type="button" class="nav-tab" data-page="portico">Portico</button>
+</nav>
 
-<main class="container">
-
-    <!-- ================= MAIN POWER ================= -->
+<!-- ================= ROOM PAGE ================= -->
+<main id="roomPage" class="container page-view active">
 
     <section class="card mainPower">
-
         <h2>Master Switch</h2>
-
         <div class="mcbBox">
-
-            <div
-                id="mcbLever"
-                class="mcbLever">
-            </div>
-
+            <div id="mcbLever" class="mcbLever"></div>
         </div>
-
         <label class="switch">
-
-            <input
-                id="mainSwitch"
-                type="checkbox">
-
+            <input id="mainSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
     </section>
 
-
-    <!-- ================= TUBE ================= -->
-
     <section class="card">
-
         <h2>Tube Light</h2>
-
         <div class="tubeContainer">
-
-            <div
-                id="tube"
-                class="tube">
-            </div>
-
+            <div id="tube" class="tube"></div>
         </div>
-
         <label class="switch">
-
-            <input
-                id="tubeSwitch"
-                type="checkbox">
-
+            <input id="tubeSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
     </section>
 
-
-    <!-- ================= PLUG ================= -->
-
     <section class="card">
-
         <h2>Plug Point</h2>
-
         <div class="plugContainer">
-
             <div class="socket"></div>
-
-            <div
-                id="plug"
-                class="plug">
-
-            </div>
-
+            <div id="plug" class="plug"></div>
         </div>
-
         <label class="switch">
-
-            <input
-                id="plugSwitch"
-                type="checkbox">
-
+            <input id="plugSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
     </section>
 
-
-    <!-- ================= FAN ================= -->
-
     <section class="card">
-
         <h2>Fan</h2>
-
         <div class="fanHolder">
-
-            <div
-                id="fan"
-                class="fan">
-
+            <div id="fan" class="fan">
                 <div class="blade b1"></div>
                 <div class="blade b2"></div>
                 <div class="blade b3"></div>
-
                 <div class="hub"></div>
-
             </div>
-
         </div>
-
         <label class="switch">
-
-            <input
-                id="fanSwitch"
-                type="checkbox">
-
+            <input id="fanSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
         <div class="speedBox">
-
             <label>
-
                 Speed
-
-                <span id="speedValue">
-
-                    0
-
-                </span>
-
+                <span id="speedValue">0</span>
             </label>
-
-            <input
-
-                id="speedSlider"
-
-                type="range"
-
-                min="0"
-
-                max="100"
-
-                value="0">
-
+            <input id="speedSlider" type="range" min="0" max="100" value="0">
         </div>
-
     </section>
 
-    <!-- ================= MINI COOLER ================= -->
     <div class="mini-cooler-container">
         <div class="cooler-switch">
             <div class="cooler-thumb pos-2" id="coolerThumb"></div>
@@ -1120,6 +1222,68 @@ grid-column:auto;
 
 </main>
 
+<!-- ================= PORTICO PAGE ================= -->
+<section id="porticoPage" class="page-view portico-wrapper">
+    <div class="portico-toolbar">
+        <div id="porticoStatusBadge" class="sub-badge is-offline">
+            <span class="dot"></span>
+            <span id="porticoStatusText">OFFLINE</span>
+        </div>
+        <button type="button" id="porticoRefreshBtn" class="refresh-btn" title="Refresh Portico" aria-label="Refresh Portico">&#8635;</button>
+    </div>
+
+    <div id="porticoGrid" class="container portico-grid is-device-offline">
+        <section class="card">
+            <h2>Gate Light</h2>
+            <div class="bulbContainer">
+                <div id="porticoBulb1" class="bulb">
+                    <div class="bulb-glass"><span class="bulb-filament"></span></div>
+                    <div class="bulb-base"></div>
+                </div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch1" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>Tube Light 1</h2>
+            <div class="tubeContainer">
+                <div id="porticoTube2" class="tube"></div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch2" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>Tube Light 2</h2>
+            <div class="tubeContainer">
+                <div id="porticoTube3" class="tube"></div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch3" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>Bulb</h2>
+            <div class="bulbContainer">
+                <div id="porticoBulb4" class="bulb">
+                    <div class="bulb-glass"><span class="bulb-filament"></span></div>
+                    <div class="bulb-base"></div>
+                </div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch4" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+    </div>
+</section>
 
 <script>
 /******************************************************************************
@@ -1441,11 +1605,115 @@ window.onload=function(){
     connectEvents();
 
 };
+
+
+/******************************************************************************
+ * UNIFIED NAVIGATION & PORTICO GATEWAY
+ ******************************************************************************/
+
+const navTabs = document.querySelectorAll(".nav-tab");
+const roomPage = $("roomPage");
+const porticoPage = $("porticoPage");
+const porticoGrid = $("porticoGrid");
+const porticoStatusBadge = $("porticoStatusBadge");
+const porticoStatusText = $("porticoStatusText");
+const porticoRefreshBtn = $("porticoRefreshBtn");
+
+const porticoUI = {
+    1: { switchEl: $("porticoSwitch1"), visualEl: $("porticoBulb1") },
+    2: { switchEl: $("porticoSwitch2"), visualEl: $("porticoTube2") },
+    3: { switchEl: $("porticoSwitch3"), visualEl: $("porticoTube3") },
+    4: { switchEl: $("porticoSwitch4"), visualEl: $("porticoBulb4") }
+};
+
+let porticoOnline = false;
+let porticoBusy = false;
+let porticoRot = 0;
+
+function switchPage(page) {
+    navTabs.forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.page === page);
+    });
+    roomPage.classList.toggle("active", page === "room");
+    porticoPage.classList.toggle("active", page === "portico");
+    if (page === "portico") {
+        refreshPortico();
+    }
+}
+
+navTabs.forEach(tab => {
+    tab.addEventListener("click", () => switchPage(tab.dataset.page));
+});
+
+function setPorticoOnline(online) {
+    porticoOnline = online;
+    porticoStatusBadge.classList.toggle("is-offline", !online);
+    porticoStatusText.textContent = online ? "ONLINE" : "OFFLINE";
+    porticoGrid.classList.toggle("is-device-offline", !online);
+    for (let i = 1; i <= 4; i++) {
+        porticoUI[i].switchEl.disabled = !online;
+    }
+}
+
+function updatePorticoUI(data) {
+    const relays = (data && data.relays) || {};
+    for (let i = 1; i <= 4; i++) {
+        const isOn = Boolean(relays[String(i)] && relays[String(i)].state);
+        porticoUI[i].switchEl.checked = isOn;
+        porticoUI[i].visualEl.classList.toggle("on", isOn);
+    }
+}
+
+async function refreshPortico() {
+    porticoRot += 360;
+    porticoRefreshBtn.style.transition = "transform 550ms cubic-bezier(0.22, 1, 0.36, 1)";
+    porticoRefreshBtn.style.transform = "rotate(" + porticoRot + "deg)";
+
+    try {
+        const res = await fetch("/api/devices/portico/status", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        setPorticoOnline(true);
+        updatePorticoUI(data);
+    } catch (e) {
+        setPorticoOnline(false);
+    }
+}
+
+porticoRefreshBtn.addEventListener("click", refreshPortico);
+
+for (let relay = 1; relay <= 4; relay++) {
+    porticoUI[relay].switchEl.addEventListener("change", async function () {
+        if (!porticoOnline || porticoBusy) {
+            this.checked = !this.checked;
+            return;
+        }
+        porticoBusy = true;
+        const desired = this.checked;
+        try {
+            const res = await fetch("/api/devices/portico/relay", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "relay=" + relay + "&state=" + desired
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            porticoUI[relay].visualEl.classList.toggle("on", desired);
+            setTimeout(refreshPortico, 250);
+        } catch (e) {
+            this.checked = !desired;
+            setPorticoOnline(false);
+        } finally {
+            porticoBusy = false;
+        }
+    });
+}
+
 </script>
 
 </body>
 
 </html>
+
 )rawliteral";
 
 #endif

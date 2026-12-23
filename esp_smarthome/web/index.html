@@ -2,198 +2,91 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gwen Home</title>
-
     <link rel="stylesheet" href="style.css">
-
 </head>
 
 <body>
 
 <header>
-
     <div class="logo">
-
         <h1>GWEN HOME</h1>
-
         <p>Smart Home Dashboard</p>
-
     </div>
 
     <div id="connection">
-
         <span class="dot"></span>
-
-        <span id="connectionText">
-
-            CONNECTED
-
-        </span>
-
+        <span id="connectionText">CONNECTED</span>
     </div>
-
 </header>
 
+<nav class="device-nav" aria-label="Devices">
+    <button type="button" class="nav-tab active" data-page="room">Ashraq's Room</button>
+    <button type="button" class="nav-tab" data-page="portico">Portico</button>
+</nav>
 
-<main class="container">
-
-    <!-- ================= MAIN POWER ================= -->
+<!-- ================= ROOM PAGE ================= -->
+<main id="roomPage" class="container page-view active">
 
     <section class="card mainPower">
-
         <h2>Master Switch</h2>
-
         <div class="mcbBox">
-
-            <div
-                id="mcbLever"
-                class="mcbLever">
-            </div>
-
+            <div id="mcbLever" class="mcbLever"></div>
         </div>
-
         <label class="switch">
-
-            <input
-                id="mainSwitch"
-                type="checkbox">
-
+            <input id="mainSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
     </section>
 
-
-    <!-- ================= TUBE ================= -->
-
     <section class="card">
-
         <h2>Tube Light</h2>
-
         <div class="tubeContainer">
-
-            <div
-                id="tube"
-                class="tube">
-            </div>
-
+            <div id="tube" class="tube"></div>
         </div>
-
         <label class="switch">
-
-            <input
-                id="tubeSwitch"
-                type="checkbox">
-
+            <input id="tubeSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
     </section>
 
-
-    <!-- ================= PLUG ================= -->
-
     <section class="card">
-
         <h2>Plug Point</h2>
-
         <div class="plugContainer">
-
             <div class="socket"></div>
-
-            <div
-                id="plug"
-                class="plug">
-
-            </div>
-
+            <div id="plug" class="plug"></div>
         </div>
-
         <label class="switch">
-
-            <input
-                id="plugSwitch"
-                type="checkbox">
-
+            <input id="plugSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
     </section>
 
-
-    <!-- ================= FAN ================= -->
-
     <section class="card">
-
         <h2>Fan</h2>
-
         <div class="fanHolder">
-
-            <div
-                id="fan"
-                class="fan">
-
+            <div id="fan" class="fan">
                 <div class="blade b1"></div>
                 <div class="blade b2"></div>
                 <div class="blade b3"></div>
-
                 <div class="hub"></div>
-
             </div>
-
         </div>
-
         <label class="switch">
-
-            <input
-                id="fanSwitch"
-                type="checkbox">
-
+            <input id="fanSwitch" type="checkbox">
             <span class="slider"></span>
-
         </label>
-
         <div class="speedBox">
-
             <label>
-
                 Speed
-
-                <span id="speedValue">
-
-                    0
-
-                </span>
-
+                <span id="speedValue">0</span>
             </label>
-
-            <input
-
-                id="speedSlider"
-
-                type="range"
-
-                min="0"
-
-                max="100"
-
-                value="0">
-
+            <input id="speedSlider" type="range" min="0" max="100" value="0">
         </div>
-
     </section>
 
-    <!-- ================= MINI COOLER ================= -->
     <div class="mini-cooler-container">
         <div class="cooler-switch">
             <div class="cooler-thumb pos-2" id="coolerThumb"></div>
@@ -206,6 +99,68 @@
 
 </main>
 
+<!-- ================= PORTICO PAGE ================= -->
+<section id="porticoPage" class="page-view portico-wrapper">
+    <div class="portico-toolbar">
+        <div id="porticoStatusBadge" class="sub-badge is-offline">
+            <span class="dot"></span>
+            <span id="porticoStatusText">OFFLINE</span>
+        </div>
+        <button type="button" id="porticoRefreshBtn" class="refresh-btn" title="Refresh Portico" aria-label="Refresh Portico">&#8635;</button>
+    </div>
+
+    <div id="porticoGrid" class="container portico-grid is-device-offline">
+        <section class="card">
+            <h2>Gate Light</h2>
+            <div class="bulbContainer">
+                <div id="porticoBulb1" class="bulb">
+                    <div class="bulb-glass"><span class="bulb-filament"></span></div>
+                    <div class="bulb-base"></div>
+                </div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch1" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>Tube Light 1</h2>
+            <div class="tubeContainer">
+                <div id="porticoTube2" class="tube"></div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch2" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>Tube Light 2</h2>
+            <div class="tubeContainer">
+                <div id="porticoTube3" class="tube"></div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch3" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+
+        <section class="card">
+            <h2>Bulb</h2>
+            <div class="bulbContainer">
+                <div id="porticoBulb4" class="bulb">
+                    <div class="bulb-glass"><span class="bulb-filament"></span></div>
+                    <div class="bulb-base"></div>
+                </div>
+            </div>
+            <label class="switch">
+                <input id="porticoSwitch4" type="checkbox" disabled>
+                <span class="slider"></span>
+            </label>
+        </section>
+    </div>
+</section>
 
 <script src="app.js"></script>
 

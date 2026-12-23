@@ -317,3 +317,105 @@ window.onload=function(){
     connectEvents();
 
 };
+
+
+/******************************************************************************
+ * UNIFIED NAVIGATION & PORTICO GATEWAY
+ ******************************************************************************/
+
+const navTabs = document.querySelectorAll(".nav-tab");
+const roomPage = $("roomPage");
+const porticoPage = $("porticoPage");
+const porticoGrid = $("porticoGrid");
+const porticoStatusBadge = $("porticoStatusBadge");
+const porticoStatusText = $("porticoStatusText");
+const porticoRefreshBtn = $("porticoRefreshBtn");
+
+const porticoUI = {
+    1: { switchEl: $("porticoSwitch1"), visualEl: $("porticoBulb1") },
+    2: { switchEl: $("porticoSwitch2"), visualEl: $("porticoTube2") },
+    3: { switchEl: $("porticoSwitch3"), visualEl: $("porticoTube3") },
+    4: { switchEl: $("porticoSwitch4"), visualEl: $("porticoBulb4") }
+};
+
+let porticoOnline = false;
+let porticoBusy = false;
+let porticoRot = 0;
+
+function switchPage(page) {
+    navTabs.forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.page === page);
+    });
+    roomPage.classList.toggle("active", page === "room");
+    porticoPage.classList.toggle("active", page === "portico");
+    if (page === "portico") {
+        refreshPortico();
+    }
+}
+
+navTabs.forEach(tab => {
+    tab.addEventListener("click", () => switchPage(tab.dataset.page));
+});
+
+function setPorticoOnline(online) {
+    porticoOnline = online;
+    porticoStatusBadge.classList.toggle("is-offline", !online);
+    porticoStatusText.textContent = online ? "ONLINE" : "OFFLINE";
+    porticoGrid.classList.toggle("is-device-offline", !online);
+    for (let i = 1; i <= 4; i++) {
+        porticoUI[i].switchEl.disabled = !online;
+    }
+}
+
+function updatePorticoUI(data) {
+    const relays = (data && data.relays) || {};
+    for (let i = 1; i <= 4; i++) {
+        const isOn = Boolean(relays[String(i)] && relays[String(i)].state);
+        porticoUI[i].switchEl.checked = isOn;
+        porticoUI[i].visualEl.classList.toggle("on", isOn);
+    }
+}
+
+async function refreshPortico() {
+    porticoRot += 360;
+    porticoRefreshBtn.style.transition = "transform 550ms cubic-bezier(0.22, 1, 0.36, 1)";
+    porticoRefreshBtn.style.transform = "rotate(" + porticoRot + "deg)";
+
+    try {
+        const res = await fetch("/api/devices/portico/status", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        setPorticoOnline(true);
+        updatePorticoUI(data);
+    } catch (e) {
+        setPorticoOnline(false);
+    }
+}
+
+porticoRefreshBtn.addEventListener("click", refreshPortico);
+
+for (let relay = 1; relay <= 4; relay++) {
+    porticoUI[relay].switchEl.addEventListener("change", async function () {
+        if (!porticoOnline || porticoBusy) {
+            this.checked = !this.checked;
+            return;
+        }
+        porticoBusy = true;
+        const desired = this.checked;
+        try {
+            const res = await fetch("/api/devices/portico/relay", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "relay=" + relay + "&state=" + desired
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            porticoUI[relay].visualEl.classList.toggle("on", desired);
+            setTimeout(refreshPortico, 250);
+        } catch (e) {
+            this.checked = !desired;
+            setPorticoOnline(false);
+        } finally {
+            porticoBusy = false;
+        }
+    });
+}
