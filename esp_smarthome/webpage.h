@@ -1506,6 +1506,30 @@ function connectEvents()
         function(){ }
     );
 
+    eventSource.addEventListener(
+        "portico_state",
+        function(e){
+            try {
+                const pData = JSON.parse(e.data);
+                updatePorticoUI(pData);
+            } catch (err) {
+                console.log(err);
+            }
+        }
+    );
+
+    eventSource.addEventListener(
+        "portico_availability",
+        function(e){
+            try {
+                const avail = JSON.parse(e.data);
+                setPorticoOnline(Boolean(avail && avail.online));
+            } catch (err) {
+                console.log(err);
+            }
+        }
+    );
+
     eventSource.onerror=function(){
 
         setConnection(false);
@@ -1690,6 +1714,7 @@ for (let relay = 1; relay <= 4; relay++) {
         }
         porticoBusy = true;
         const desired = this.checked;
+        porticoUI[relay].visualEl.classList.toggle("on", desired);
         try {
             const res = await fetch("/api/devices/portico/relay", {
                 method: "POST",
@@ -1697,11 +1722,15 @@ for (let relay = 1; relay <= 4; relay++) {
                 body: "relay=" + relay + "&state=" + desired
             });
             if (!res.ok) throw new Error("HTTP " + res.status);
-            porticoUI[relay].visualEl.classList.toggle("on", desired);
-            setTimeout(refreshPortico, 250);
+            const data = await res.json().catch(() => ({}));
+            const confirmed = typeof data.state === "boolean" ? data.state : desired;
+            this.checked = confirmed;
+            porticoUI[relay].visualEl.classList.toggle("on", confirmed);
         } catch (e) {
+            console.log(e);
             this.checked = !desired;
-            setPorticoOnline(false);
+            porticoUI[relay].visualEl.classList.toggle("on", !desired);
+            refreshPortico();
         } finally {
             porticoBusy = false;
         }

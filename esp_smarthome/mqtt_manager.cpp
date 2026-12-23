@@ -10,6 +10,7 @@
 #include "config.h"
 #include "serial_manager.h"
 #include "state_manager.h"
+#include "webserver.h"
 
 static BearSSL::WiFiClientSecure mqttTlsClient;
 static PubSubClient mqttClient(mqttTlsClient);
@@ -26,6 +27,10 @@ static String mqttStateTopic;
 static String mqttAvailabilityTopic;
 static String mqttAckTopic;
 
+static String porticoStateTopic;
+static String porticoAvailabilityTopic;
+static String porticoAckTopic;
+
 static void buildMqttTopics()
 {
     const String base = String(MQTT_TOPIC_PREFIX) + "/" + DEVICE_ID;
@@ -33,6 +38,11 @@ static void buildMqttTopics()
     mqttStateTopic = base + "/state";
     mqttAvailabilityTopic = base + "/availability";
     mqttAckTopic = base + "/ack";
+
+    const String porticoBase = String(MQTT_TOPIC_PREFIX) + "/portico";
+    porticoStateTopic = porticoBase + "/state";
+    porticoAvailabilityTopic = porticoBase + "/availability";
+    porticoAckTopic = porticoBase + "/ack";
 }
 
 static bool beginMqttTls()
@@ -177,7 +187,45 @@ static bool applyRoomCommand(const char *target, JsonVariantConst value)
 
 static void mqttCallback(char *topic, byte *payload, unsigned int length)
 {
-    if (mqttCommandTopic != String(topic) || length == 0 || length > 256)
+    if (length == 0 || length > 512)
+        return;
+
+    const String topicStr(topic);
+
+    if (topicStr == porticoStateTopic)
+    {
+        String json;
+        json.reserve(length + 1);
+        for (unsigned int i = 0; i < length; ++i)
+            json += (char)payload[i];
+        events.send(json.c_str(), "portico_state", millis());
+        return;
+    }
+
+    if (topicStr == porticoAvailabilityTopic)
+    {
+        String avail;
+        avail.reserve(length + 1);
+        for (unsigned int i = 0; i < length; ++i)
+            avail += (char)payload[i];
+        avail.trim();
+        avail.toLowerCase();
+        const char *msg = (avail == "online") ? "{\"online\":true}" : "{\"online\":false}";
+        events.send(msg, "portico_availability", millis());
+        return;
+    }
+
+    if (topicStr == porticoAckTopic)
+    {
+        String ackJson;
+        ackJson.reserve(length + 1);
+        for (unsigned int i = 0; i < length; ++i)
+            ackJson += (char)payload[i];
+        events.send(ackJson.c_str(), "portico_ack", millis());
+        return;
+    }
+
+    if (mqttCommandTopic != topicStr || length > 256)
         return;
 
     StaticJsonDocument<256> doc;
@@ -279,6 +327,9 @@ void mqttLoop()
         if (connected)
         {
             mqttClient.subscribe(mqttCommandTopic.c_str(), 1);
+            mqttClient.subscribe(porticoStateTopic.c_str(), 1);
+            mqttClient.subscribe(porticoAvailabilityTopic.c_str(), 1);
+            mqttClient.subscribe(porticoAckTopic.c_str(), 1);
             mqttClient.publish(mqttAvailabilityTopic.c_str(), "online", true);
             publishRoomState();
         }

@@ -6,6 +6,7 @@
 #include <ArduinoJson.h>
 
 #include "config.h"
+#include "webserver.h"
 
 struct LocalDeviceTarget
 {
@@ -203,7 +204,8 @@ void gatewayLoop()
 
     WiFiClient client;
     HTTPClient http;
-    http.setTimeout(2000);
+    http.setReuse(false);
+    http.setTimeout(4000);
 
     const String url = String("http://") + target->host + ":" + String(target->port) + path;
     if (!http.begin(client, url))
@@ -248,6 +250,11 @@ void gatewayLoop()
     if (responseBody.length() == 0)
     {
         responseBody = "{\"success\":true}";
+    }
+
+    if (statusCode >= 200 && statusCode < 300 && method == "GET" && path == "/api/v1/status")
+    {
+        events.send(responseBody.c_str(), "portico_state", millis());
     }
 
     req->send(statusCode, "application/json", responseBody);
